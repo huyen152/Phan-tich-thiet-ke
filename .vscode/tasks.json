@@ -1,0 +1,10 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "npm: install", "type": "shell", "command": "npm install", "problemMatcher": [] },
+    { "label": "npm: test", "type": "shell", "command": "npm test", "problemMatcher": [] },
+    { "label": "npm: start", "type": "shell", "command": "npm start", "problemMatcher": [] },
+    { "label": "docker: up", "type": "shell", "command": "docker compose up -d --build", "problemMatcher": [] },
+    { "label": "docker: down", "type": "shell", "command": "docker compose down", "problemMatcher": [] }
+  ]
+}

@@ -1,0 +1,52 @@
+name: CI-CD Demo (Pretty)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: "npm"
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+  deploy_demo:
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t demo-api:ci .
+
+      - name: Run container
+        run: |
+          docker run -d --name demo_api_ci -p 3000:3000 demo-api:ci
+          sleep 2
+
+      - name: Smoke test /health (JSON)
+        run: |
+          curl -s http://localhost:3000/health | tee health.json
+          cat health.json
+          grep -q '"status":"ok"' health.json
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f demo_api_ci || true
